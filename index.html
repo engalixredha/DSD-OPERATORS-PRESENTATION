@@ -2870,16 +2870,17 @@ const css=document.createElement('style'); css.textContent=`
 #fbstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform-origin:50% 50%}
 #fbbook{transition:transform .55s cubic-bezier(.22,.61,.36,1)}
 .fbp{background:#fff;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
-.fbp.ghost{background:transparent!important;box-shadow:none!important;border:0!important}
-#fbbook,#fbbook .stf__parent,#fbbook .stf__wrapper,#fbbook .stf__block,#fbbook .stf__item.ghost{background:transparent!important}
+.fbp.ghost{background:#02192a!important;box-shadow:none!important;border:0!important}
+#fbbook,#fbbook .stf__parent,#fbbook .stf__wrapper,#fbbook .stf__block{background:transparent!important}
+#fbflat{position:absolute;inset:0;background:#02192a;opacity:0;transition:opacity .7s}
 .fbp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 #fbfly{position:absolute;left:0;top:0;display:none;object-fit:cover;transform:translate(-50%,-50%);box-shadow:0 0 5vmin rgba(127,220,255,.5);will-change:transform,width,height}
 #fbind,#fbload{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);padding:.8vmin 2vmin;border:1px solid rgba(255,255,255,.2);background:#02192acc;color:#cfe9ff;font:600 1.6vmin var(--body,Inter,system-ui,sans-serif);letter-spacing:.14em;border-radius:99px;opacity:0;transition:opacity .5s;white-space:nowrap}
 `; document.head.appendChild(css);
 const ov=document.createElement('div'); ov.id='fbov';
-ov.innerHTML='<div id="fbbg"></div><canvas id="fbwarp"></canvas><div id="fbflash"></div><div id="fbstage"><div id="fbbook"></div></div><img id="fbfly" alt=""><div id="fbind"></div><div id="fbload"></div>';
+ov.innerHTML='<div id="fbbg"></div><canvas id="fbwarp"></canvas><div id="fbflat"></div><div id="fbflash"></div><div id="fbstage"><div id="fbbook"></div></div><img id="fbfly" alt=""><div id="fbind"></div><div id="fbload"></div>';
 document.body.appendChild(ov);
-const $=s=>ov.querySelector(s), bg=$('#fbbg'), cvw=$('#fbwarp'), flash=$('#fbflash'), stage=$('#fbstage'), bookEl=$('#fbbook'), fly=$('#fbfly'), ind=$('#fbind'), ldt=$('#fbload');
+const $=s=>ov.querySelector(s), bg=$('#fbbg'), flat=$('#fbflat'), cvw=$('#fbwarp'), flash=$('#fbflash'), stage=$('#fbstage'), bookEl=$('#fbbook'), fly=$('#fbfly'), ind=$('#fbind'), ldt=$('#fbload');
 const ctx=cvw.getContext('2d');
 
 /* ---------- hyperspace field: 1200 ice-blue streaks + tunnel rings + pulsing jump core ---------- */
@@ -2995,7 +2996,7 @@ function frame(now){
     fly.style.display='block'; fly.src=coverSrc();
     setFly(cxS,cyS,lerp(endS.w,pw,e),lerp(endS.h,ph,e),lerp(endS.rot,0,e),1);
     warp.speed=lerp(3.4,.12,e); warp.core=lerp(1,.15,e); flash.style.opacity=clamp(1-ua*3.5);
-    if(ua>=1){ stage.style.opacity=1; fly.style.display='none'; cvw.style.transition='opacity 1s'; cvw.style.opacity=.55; ph_='landed'; fb=2; ind.style.opacity=1 }
+    if(ua>=1){ stage.style.opacity=1; fly.style.display='none'; cvw.style.transition='opacity 1s'; cvw.style.opacity=0; flat.style.opacity=1; ph_='landed'; fb=2; ind.style.opacity=1 }
   } else if(ph_==='exit'){
     const te=(now-t2)/1000;
     if(te<1.9){
@@ -3013,7 +3014,7 @@ function start(){
   const cv=paperBox().querySelector('canvas'), r=cv.getBoundingClientRect(), H=(sec._H||r.height*.4), asp=sec._asp||.7;
   origin={cx:r.left+r.width/2,cy:r.top+r.height/2,w:2*H*asp,h:2*H};
   fly.src=coverSrc(); fly.style.display='block'; setFly(origin.cx,origin.cy,origin.w,origin.h,0,1);
-  stage.style.opacity=0; stage.style.transform=''; bg.style.opacity=0; cvw.style.opacity=0; cvw.style.transition='none'; flash.style.opacity=0;
+  stage.style.opacity=0; stage.style.transform=''; bg.style.opacity=0; cvw.style.opacity=0; cvw.style.transition='none'; flash.style.opacity=0; flat.style.transition='opacity .7s'; flat.style.opacity=0;
   ov.classList.add('on'); paperBox().style.visibility='hidden';
   ph_='launch'; last=performance.now(); t0=last; cancelAnimationFrame(raf); raf=requestAnimationFrame(frame);
   if(!pages) preload().then(()=>{ ready=!!pages });
@@ -3025,10 +3026,10 @@ function startFlip(){
     if(idx>=backIdx){ clearInterval(flipTimer); later(startExit,900) } else pf.flipNext();
   },flipMs);
 }
-function startExit(){ fb=4; ph_='exit'; ind.style.opacity=0; t2=performance.now() }
+function startExit(){ flat.style.transition='opacity .35s'; flat.style.opacity=0; fb=4; ph_='exit'; ind.style.opacity=0; t2=performance.now() }
 function reset(){
   fb=0; ph_='idle'; clearInterval(flipTimer); T.forEach(clearTimeout); T=[]; cancelAnimationFrame(raf);
-  ov.classList.remove('on'); fly.style.display='none'; stage.style.opacity=0; stage.style.transform=''; bg.style.opacity=0; cvw.style.opacity=0; flash.style.opacity=0; ind.style.opacity=0; ldt.style.opacity=0;
+  ov.classList.remove('on'); fly.style.display='none'; stage.style.opacity=0; stage.style.transform=''; bg.style.opacity=0; cvw.style.opacity=0; flash.style.opacity=0; flat.style.transition='none'; flat.style.opacity=0; ind.style.opacity=0; ldt.style.opacity=0;
   if(pf){ try{pf.destroy()}catch(e){} pf=null } bookEl.innerHTML=''; paperBox().style.visibility='';
 }
 window.FB={
