@@ -2870,7 +2870,8 @@ const css=document.createElement('style'); css.textContent=`
 #fbstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform-origin:50% 50%}
 #fbbook{transition:transform .55s cubic-bezier(.22,.61,.36,1)}
 .fbp{background:#fff;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
-.fbp.ghost{background:transparent!important;box-shadow:none!important}
+.fbp.ghost{background:transparent!important;box-shadow:none!important;border:0!important}
+#fbbook,#fbbook .stf__parent,#fbbook .stf__wrapper,#fbbook .stf__block,#fbbook .stf__item.ghost{background:transparent!important}
 .fbp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
 #fbfly{position:absolute;left:0;top:0;display:none;object-fit:cover;transform:translate(-50%,-50%);box-shadow:0 0 5vmin rgba(127,220,255,.5);will-change:transform,width,height}
 #fbind,#fbload{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);padding:.8vmin 2vmin;border:1px solid rgba(255,255,255,.2);background:#02192acc;color:#cfe9ff;font:600 1.6vmin var(--body,Inter,system-ui,sans-serif);letter-spacing:.14em;border-radius:99px;opacity:0;transition:opacity .5s;white-space:nowrap}
@@ -2947,13 +2948,13 @@ async function loadAll(){
 const preload=()=>{ if(!loadP) loadP=loadAll().catch(e=>{console.warn('[flipbook] load error',e); pages=null; loadP=null}); return loadP };
 
 /* ---------- the book ---------- */
-let pf=null, pw=0, ph=0, backIdx=0, meta=[], realCount=0, flipMs=700;
+let oddEnd=false, pf=null, pw=0, ph=0, backIdx=0, meta=[], realCount=0, flipMs=700;
 function buildBook(){
   const ar=pageAR; pw=Math.min(innerWidth*.44,innerHeight*.8/ar); ph=pw*ar;
   const items=pages.map((p,i)=>({url:p.url,num:i+1}));
-  if(items.length%2) items.splice(items.length-1,0,{url:null,num:0});
-  realCount=pages.length;
-  items.unshift({ghost:1}); items.push({ghost:1});
+  /* no blank filler leaf: an odd page count simply ends on an open spread, an even one closes on the back cover */
+  oddEnd=items.length%2===1; realCount=pages.length;
+  items.unshift({ghost:1}); if(!oddEnd) items.push({ghost:1});
   meta=items; backIdx=items.length-2;
   bookEl.innerHTML=''; bookEl.style.transition='none';
   items.forEach(it=>{ const d=document.createElement('div'); d.className='fbp'+(it.ghost?' ghost':'');
@@ -2966,7 +2967,7 @@ function buildBook(){
   shift(0); upd(0);
   requestAnimationFrame(()=>{ bookEl.style.transition='' });
 }
-function shift(idx){ const s=idx<=1?-1:(idx>=backIdx?1:0); bookEl.style.transform=`translateX(${s*pw/2}px)`; }
+function shift(idx){ const s=idx<=1?-1:(idx>=backIdx?(oddEnd?0:1):0); bookEl.style.transform=`translateX(${s*pw/2}px)`; }
 function realNum(idx){ for(let d=0;d<meta.length;d++){ const a=meta[idx-d],b=meta[idx+d]; if(a&&a.num) return a.num; if(b&&b.num) return b.num } return 1 }
 function upd(idx){ shift(idx); ind.textContent=`${realNum(idx)} / ${realCount}` }
 
